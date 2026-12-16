@@ -1,0 +1,35 @@
+# Shared configuration for all services
+spring:
+  r2dbc:
+    url: r2dbc:sqlserver://sql-server:1433/maybank_demo_db?encrypt=true&trustServerCertificate=true
+    username: sa
+    password: StrongPass123
+    pool:
+      enabled: true
+      initial-size: 5
+      max-size: 20
+      max-idle-time: 30m
+
+  sql:
+    init:
+      mode: always
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+jwt:
+  secret: R8vK2mQ9xL4pN7wT5yH3cF6jB1dG0sA8uE2zM9qW4kX7nP5rC3vJ6hL1tY8bD0f
+  expiration: 3600000
+
+logging:
+  level:
+    root: INFO
+    org.springframework.cloud: DEBUG
+    com.benjaminwong.portfolio: DEBUG

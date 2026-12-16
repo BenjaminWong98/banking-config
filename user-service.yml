@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: user-service
+
+server:
+  port: 8082
+
+banking:
+  clients:
+    payment-service:
+      base-url: lb://transaction-service
+  resilience:
+    policies:
+      payment-service:
+        max-attempts: 2
+        timeout: 3s
