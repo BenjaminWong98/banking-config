@@ -15,6 +15,7 @@ spring:
           clone-on-start: true
           force-pull: true
           timeout: 10
+          search-paths: application,auth-service,user-service,transaction-service,gateway-service,config-server
       fail-fast: true
       retry:
         initial-interval: 2000

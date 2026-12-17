@@ -1,6 +1,8 @@
-# Config Server - Staging overrides
+# Config Server - Production overrides
 server:
   port: 8888
+  ssl:
+    enabled: true
 
 spring:
   cloud:
@@ -14,11 +16,16 @@ spring:
           timeout: 10
           username: ${GIT_USERNAME}
           password: ${GIT_TOKEN}
+          search-paths: application,auth-service,user-service,transaction-service,gateway-service,config-server
+        health:
+          enabled: true
       fail-fast: true
       retry:
         initial-interval: 2000
         max-attempts: 6
         multiplier: 1.5
+      encryption:
+        enabled: true
 
 security:
   basic:
@@ -26,3 +33,12 @@ security:
   user:
     name: config-admin
     password: ${CONFIG_SERVER_PASSWORD}
+
+management:
+  endpoint:
+    health:
+      show-details: never
+
+# Encryption key for sensitive config values
+encrypt:
+  key: ${CONFIG_ENCRYPTION_KEY}
