@@ -1,0 +1,43 @@
+# Gateway Service - Staging overrides
+server:
+  port: 8080
+  ssl:
+    enabled: true
+
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 3000
+            response-timeout: 10s
+          routes:
+            - id: auth-service
+              uri: lb://auth-service
+              predicates:
+                - Path=/auths/**
+              filters:
+                - StripPrefix=1
+
+            - id: user-service
+              uri: lb://user-service
+              predicates:
+                - Path=/users/**
+              filters:
+                - StripPrefix=1
+
+            - id: transaction-service
+              uri: lb://transaction-service
+              predicates:
+                - Path=/transaction/**
+              filters:
+                - StripPrefix=1
+
+jwt:
+  secret: ${JWT_SECRET}  # Injected via External Secrets
+
+management:
+  endpoint:
+    health:
+      show-details: when-authorized

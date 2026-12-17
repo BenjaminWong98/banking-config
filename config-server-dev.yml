@@ -1,0 +1,26 @@
+# Config Server - Development overrides
+server:
+  port: 8888
+
+spring:
+  cloud:
+    config:
+      server:
+        git:
+          uri: https://github.com/BenjaminWong98/banking-config
+          default-label: main
+          clone-on-start: true
+          force-pull: true
+          timeout: 10
+          username: ${GIT_USERNAME}
+          password: ${GIT_TOKEN}
+      fail-fast: false
+      retry:
+        initial-interval: 2000
+        max-attempts: 3
+        multiplier: 1.5
+
+# Dev: no security
+security:
+  basic:
+    enabled: false

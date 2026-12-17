@@ -1,0 +1,35 @@
+# Auth Service - Production overrides
+server:
+  port: 8081
+  ssl:
+    enabled: true
+    key-store: classpath:keystore.p12
+    key-store-password: ${KEYSTORE_PASSWORD}
+    key-store-type: PKCS12
+
+jwt:
+  secret: ${JWT_SECRET}  # Injected via External Secrets (min 32 chars)
+  expiration: 3600000  # 1 hour
+
+management:
+  endpoint:
+    health:
+      show-details: never
+
+# Prod-specific: rate limiting, circuit breaker
+resilience4j:
+  ratelimiter:
+    instances:
+      login:
+        limit-for-period: 10
+        limit-refresh-period: 1m
+        timeout-duration: 0
+  circuitbreaker:
+    instances:
+      userDetails:
+        register-health-indicator: true
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+        wait-duration-in-open-state: 30s

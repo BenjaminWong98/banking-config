@@ -1,0 +1,23 @@
+# Transaction Service - Production overrides
+server:
+  port: 8083
+  ssl:
+    enabled: true
+
+management:
+  endpoint:
+    health:
+      show-details: never
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      database:
+        register-health-indicator: true
+        sliding-window-size: 20
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+  timelimiter:
+    instances:
+      database:
+        timeout-duration: 5s

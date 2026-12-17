@@ -1,0 +1,13 @@
+# Auth Service - Development overrides
+server:
+  port: 8081
+
+jwt:
+  secret: dev-jwt-secret-min-32-characters-long-for-dev-only
+  expiration: 3600000
+
+# Dev-specific: disable HTTPS, enable debug endpoints
+management:
+  endpoint:
+    health:
+      show-details: always

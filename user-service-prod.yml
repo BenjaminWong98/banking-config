@@ -1,0 +1,31 @@
+# User Service - Production overrides
+server:
+  port: 8082
+  ssl:
+    enabled: true
+
+banking:
+  clients:
+    payment-service:
+      base-url: lb://transaction-service
+  resilience:
+    policies:
+      payment-service:
+        max-attempts: 3
+        timeout: 3s
+        fallback:
+          enabled: true
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      payment-service:
+        register-health-indicator: true
+        sliding-window-size: 20
+        minimum-number-of-calls: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+  timelimiter:
+    instances:
+      payment-service:
+        timeout-duration: 3s

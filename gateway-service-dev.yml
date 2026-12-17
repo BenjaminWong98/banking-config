@@ -1,0 +1,41 @@
+# Gateway Service - Development overrides
+server:
+  port: 8080
+
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 5000
+            response-timeout: 30s
+          routes:
+            - id: auth-service
+              uri: lb://auth-service
+              predicates:
+                - Path=/auths/**
+              filters:
+                - StripPrefix=1
+
+            - id: user-service
+              uri: lb://user-service
+              predicates:
+                - Path=/users/**
+              filters:
+                - StripPrefix=1
+
+            - id: transaction-service
+              uri: lb://transaction-service
+              predicates:
+                - Path=/transaction/**
+              filters:
+                - StripPrefix=1
+
+jwt:
+  secret: dev-jwt-secret-min-32-characters-long-for-dev-only
+
+management:
+  endpoint:
+    health:
+      show-details: always

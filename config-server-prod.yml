@@ -1,0 +1,43 @@
+# Config Server - Production overrides
+server:
+  port: 8888
+  ssl:
+    enabled: true
+
+spring:
+  cloud:
+    config:
+      server:
+        git:
+          uri: https://github.com/BenjaminWong98/banking-config
+          default-label: main
+          clone-on-start: true
+          force-pull: true
+          timeout: 10
+          username: ${GIT_USERNAME}
+          password: ${GIT_TOKEN}
+        health:
+          enabled: true
+      fail-fast: true
+      retry:
+        initial-interval: 2000
+        max-attempts: 6
+        multiplier: 1.5
+      encryption:
+        enabled: true
+
+security:
+  basic:
+    enabled: true
+  user:
+    name: config-admin
+    password: ${CONFIG_SERVER_PASSWORD}
+
+management:
+  endpoint:
+    health:
+      show-details: never
+
+# Encryption key for sensitive config values
+encrypt:
+  key: ${CONFIG_ENCRYPTION_KEY}

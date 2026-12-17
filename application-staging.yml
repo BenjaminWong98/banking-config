@@ -1,0 +1,29 @@
+# Staging environment overrides
+spring:
+  r2dbc:
+    url: r2dbc:sqlserver://sql-server:1433/banking_staging_db?encrypt=true&trustServerCertificate=true
+    username: app_user
+    password: ${DB_PASSWORD}  # Injected via External Secrets
+    pool:
+      enabled: true
+      initial-size: 10
+      max-size: 30
+      max-idle-time: 30m
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when-authorized
+
+logging:
+  level:
+    root: INFO
+    org.springframework.cloud: WARN
+    com.benjaminwong.portfolio: DEBUG
+    org.springframework.security: WARN
