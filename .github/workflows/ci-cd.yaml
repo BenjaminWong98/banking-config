@@ -1,0 +1,163 @@
+name: CI/CD - banking-config (Config Server Configs)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target environment'
+        type: choice
+        options: [dev, staging, prod]
+        required: true
+
+jobs:
+  validate-configs:
+    name: Validate Config Files
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python (for YAML validation)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Validate YAML syntax
+        run: |
+          python3 -c "
+import yaml, sys, os
+for root, dirs, files in os.walk('.'):
+    for f in files:
+        if f.endswith(('.yml', '.yaml')):
+            path = os.path.join(root, f)
+            try:
+                with open(path) as fp:
+                    yaml.safe_load(fp)
+                print(f'✓ {path}')
+            except Exception as e:
+                print(f'✗ {path}: {e}')
+                sys.exit(1)
+          "
+
+      - name: Check required configs exist
+        run: |
+          REQUIRED=("application.yml" "auth-service.yml" "user-service.yml" "transaction-service.yml" "gateway-service.yml" "config-server.yml")
+          for f in "${REQUIRED[@]}"; do
+            if [[ ! -f "$f" ]]; then
+              echo "Missing required config: $f"
+              exit 1
+            fi
+          done
+          echo "All required configs present"
+
+  deploy-configs:
+    name: Deploy Configs to Config Server
+    runs-on: ubuntu-latest
+    needs: validate-configs
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Checkout infra repo for K8s manifests
+        uses: actions/checkout@v4
+        with:
+          repository: BenjaminWong98/banking-platform-infra
+          token: ${{ secrets.GH_PAT }}
+          path: infra
+
+      - name: Set up kubectl (dev)
+        uses: azure/k8s-set-context@v4
+        with:
+          kubeconfig: ${{ secrets.KUBECONFIG_DEV }}
+
+      - name: Create/Update ConfigMaps in Dev
+        run: |
+          kubectl create configmap banking-config \
+            --from-file=. \
+            -n banking-dev \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+      - name: Restart Config Server (dev)
+        run: |
+          kubectl rollout restart deployment/config-server -n banking-dev
+
+      - name: Verify Config Server reload
+        run: |
+          sleep 10
+          kubectl exec -n banking-dev deployment/config-server -- curl -s http://localhost:8888/actuator/health | grep UP
+
+  deploy-staging:
+    name: Deploy to Staging Config Server
+    runs-on: ubuntu-latest
+    needs: validate-configs
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.environment == 'staging'
+    environment: staging
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Checkout infra repo
+        uses: actions/checkout@v4
+        with:
+          repository: BenjaminWong98/banking-platform-infra
+          token: ${{ secrets.GH_PAT }}
+          path: infra
+
+      - name: Set up kubectl
+        uses: azure/k8s-set-context@v4
+        with:
+          kubeconfig: ${{ secrets.KUBECONFIG_STAGING }}
+
+      - name: Create/Update ConfigMaps in Staging
+        run: |
+          kubectl create configmap banking-config \
+            --from-file=. \
+            -n banking-staging \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+      - name: Restart Config Server (staging)
+        run: |
+          kubectl rollout restart deployment/config-server -n banking-staging
+
+  deploy-prod:
+    name: Deploy to Production Config Server
+    runs-on: ubuntu-latest
+    needs: validate-configs
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.environment == 'prod'
+    environment: prod
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Checkout infra repo
+        uses: actions/checkout@v4
+        with:
+          repository: BenjaminWong98/banking-platform-infra
+          token: ${{ secrets.GH_PAT }}
+          path: infra
+
+      - name: Set up kubectl
+        uses: azure/k8s-set-context@v4
+        with:
+          kubeconfig: ${{ secrets.KUBECONFIG_PROD }}
+
+      - name: Create/Update ConfigMaps in Production
+        run: |
+          kubectl create configmap banking-config \
+            --from-file=. \
+            -n banking-prod \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+      - name: Restart Config Server (prod)
+        run: |
+          kubectl rollout restart deployment/config-server -n banking-prod
+
+      - name: Verify Config Server reload
+        run: |
+          sleep 10
+          kubectl exec -n banking-prod deployment/config-server -- curl -s http://localhost:8888/actuator/health | grep UP
