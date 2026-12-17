@@ -14,7 +14,7 @@ spring:
           timeout: 10
           username: ${GIT_USERNAME}
           password: ${GIT_TOKEN}
-          search-paths: application,auth-service,user-service,transaction-service,gateway-service,config-server
+          search-paths: base,staging
       fail-fast: true
       retry:
         initial-interval: 2000

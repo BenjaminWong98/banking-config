@@ -16,7 +16,7 @@ spring:
           timeout: 10
           username: ${GIT_USERNAME}
           password: ${GIT_TOKEN}
-          search-paths: application,auth-service,user-service,transaction-service,gateway-service,config-server
+          search-paths: base,prod
         health:
           enabled: true
       fail-fast: true
