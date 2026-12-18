@@ -1,11 +1,6 @@
 spring:
   application:
     name: gateway-service
-
-server:
-  port: 8080
-
-spring:
   cloud:
     gateway:
       server:
@@ -34,6 +29,9 @@ spring:
                 - Path=/transaction/**
               filters:
                 - StripPrefix=1
+
+server:
+  port: 8080
 
 jwt:
   secret: R8vK2mQ9xL4pN7wT5yH3cF6jB1dG0sA8uE2zM9qW4kX7nP5rC3vJ6hL1tY8bD0f
